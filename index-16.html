@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متجري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#152524;--paper:#EDE6D3;--soft:#F6F2E6;--gold:#B8862F;--gold2:#8F6A20;--jade:#2F6F63;--jade2:#1E4A42;--line:rgba(21,37,36,.16);--shadow:0 10px 30px rgba(21,37,36,.14)}
+*{box-sizing:border-box}html,body{margin:0}body{background:radial-gradient(circle at 15% 0%,rgba(184,134,47,.1),transparent 45%),radial-gradient(circle at 100% 20%,rgba(47,111,99,.1),transparent 40%),var(--paper);color:var(--ink);font-family:Tajawal,sans-serif;min-height:100vh;padding:20px 14px 50px}.display{font-family:Lalezar,sans-serif}
+header{max-width:1000px;margin:0 auto 22px;text-align:center}.shop-name{font:46px Lalezar;color:var(--jade2);margin:0}.tagline{margin:2px 0 0;opacity:.65;font-size:14px}
+.link-box{max-width:1000px;margin:0 auto 24px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#fff;border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:18px}.qr{background:#fff;padding:8px;border-radius:10px;width:94px;height:94px;display:flex;align-items:center;justify-content:center}.qr img{max-width:100%}.link-text{text-align:right}.link-text h2{font:22px Lalezar;margin:0 0 4px}.link-text p{margin:0 0 10px;font-size:12.5px}.link-actions{display:flex;gap:8px;flex-wrap:wrap}.link-actions button{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;border-radius:20px;padding:7px 13px;font-family:Tajawal;font-weight:700;cursor:pointer}
+.grid{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.card{background:var(--soft);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(21,37,36,.08);display:flex;flex-direction:column}.gallery{position:relative;aspect-ratio:1/1;background:#ddd3b8;overflow:hidden}.track{height:100%;display:flex;transition:transform .3s}.slide{flex:0 0 100%;height:100%}.slide img{width:100%;height:100%;object-fit:cover;display:block}.nav{position:absolute;top:0;bottom:0;width:35%;cursor:pointer}.prev{right:0}.next{left:0}.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}.dots span{width:7px;height:7px;border-radius:50%;background:#fff9;box-shadow:0 0 0 1px #0003}.dots span.active{background:var(--gold)}.count{position:absolute;top:8px;left:8px;background:#15252499;color:#fff;border-radius:20px;padding:2px 7px;font-size:10px}.noimg{height:100%;display:flex;align-items:center;justify-content:center;opacity:.55}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}.name{font-size:16px;font-weight:900;margin:0}.price{align-self:flex-start;background:var(--gold);color:#fff;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:900}.phone{font-size:13px;opacity:.75;direction:ltr;text-align:right}.actions{display:flex;gap:7px;margin-top:auto;padding-top:5px}.actions a{flex:1;text-decoration:none;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-weight:700;font-size:12px}.call{color:var(--jade2)}.wa{color:#168044}
+.empty{text-align:center;margin:45px auto;opacity:.65;line-height:2}.admin-link{display:block;text-align:center;margin:28px auto 0;color:var(--jade2);font-size:12px}.note{max-width:900px;margin:18px auto;text-align:center;font-size:11px;opacity:.5}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:25px;opacity:0;pointer-events:none;transition:.25s;z-index:20}.toast.show{opacity:1}
+@media(max-width:520px){.link-box{flex-direction:column;text-align:center}.link-text{text-align:center}.shop-name{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="shop-name" id="shopName">متجري</h1>
+  <p class="tagline" id="shopTagline">أفضل المنتجات بأفضل الأسعار</p>
+</header>
+
+<section class="link-box">
+  <div class="qr" id="qrBox"></div>
+  <div class="link-text">
+    <h2>رابط متجرك</h2>
+    <p>شارك الرابط أو رمز QR مع عملائك لفتح المتجر مباشرة.</p>
+    <div class="link-actions">
+      <button id="copyBtn">نسخ الرابط</button>
+      <button id="shareBtn">مشاركة</button>
+    </div>
+  </div>
+</section>
+
+<main class="grid" id="grid"></main>
+<div class="empty" id="empty" hidden>لا توجد منتجات حاليًا.</div>
+<a class="admin-link" href="admin.html">دخول المالك</a>
+<p class="note">المتجر العام للزبائن. إدارة المنتجات والحساب تتم من لوحة المالك فقط.</p>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {getFirestore,collection,doc,getDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyCHpKTPAOcMZ3cnH3RG_tHHAm5riPh8GvU",
+  authDomain:"furniture-factory-632018.firebaseapp.com",
+  projectId:"furniture-factory-632018",
+  storageBucket:"furniture-factory-632018.firebasestorage.app",
+  messagingSenderId:"832527353492",
+  appId:"1:832527353492:web:60a785fff2f4ef224a5681",
+  measurementId:"G-T7X5VN03MP"
+};
+const app=initializeApp(firebaseConfig),db=getFirestore(app);
+const productsCol=collection(db,"products"),settingsRef=doc(db,"settings","shop");
+const indexes={};
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+function gallery(p){
+  const imgs=Array.isArray(p.images)?p.images:[];
+  if(!imgs.length)return '<div class="gallery"><div class="noimg">بدون صورة</div></div>';
+  const i=indexes[p.id]||0;
+  return `<div class="gallery"><div class="track" id="tr-${esc(p.id)}" style="transform:translateX(${i*100}%)">${imgs.map(x=>`<div class="slide"><img loading="lazy" src="${esc(x)}" alt="${esc(p.name)}"></div>`).join("")}</div>
+  ${imgs.length>1?`<div class="nav prev" data-nav="prev" data-id="${esc(p.id)}"></div><div class="nav next" data-nav="next" data-id="${esc(p.id)}"></div><div class="count" id="ct-${esc(p.id)}">${i+1}/${imgs.length}</div><div class="dots">${imgs.map((_,n)=>`<span class="${n===i?"active":""}"></span>`).join("")}</div>`:""}</div>`;
+}
+function render(list){
+ const g=document.getElementById("grid"),e=document.getElementById("empty");g.innerHTML="";
+ if(!list.length){e.hidden=false;return} e.hidden=true;
+ list.forEach(p=>{
+  if(!(p.id in indexes))indexes[p.id]=0;
+  const d=(p.phone||"").replace(/\D/g,"");
+  const el=document.createElement("article");el.className="card";
+  el.innerHTML=`${gallery(p)}<div class="body"><p class="name">${esc(p.name)}</p><span class="price">${esc(p.price)} ${esc(p.currency||"")}</span><div class="phone">${esc(p.phone||"")}</div><div class="actions"><a class="call" href="tel:${d}">📞 اتصال</a><a class="wa" href="https://wa.me/${d}" target="_blank" rel="noopener">💬 واتساب</a></div></div>`;
+  g.appendChild(el);
+ });
+ g.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>move(b.dataset.id,b.dataset.nav));
+}
+function move(id,dir){
+ const p=window.products.find(x=>x.id===id);if(!p||!p.images?.length)return;
+ const n=p.images.length,i=indexes[id]||0;
+ indexes[id]=dir==="next"?(i+1)%n:(i-1+n)%n;
+ const tr=document.getElementById("tr-"+id);if(tr)tr.style.transform=`translateX(${indexes[id]*100}%)`;
+ const c=document.getElementById("ct-"+id);if(c)c.textContent=`${indexes[id]+1}/${n}`;
+ const card=tr?.closest(".card");card?.querySelectorAll(".dots span").forEach((x,k)=>x.classList.toggle("active",k===indexes[id]));
+}
+async function loadSettings(){
+ try{const s=await getDoc(settingsRef);if(s.exists()){const x=s.data();if(x.name)document.getElementById("shopName").textContent=x.name;if(x.tagline)document.getElementById("shopTagline").textContent=x.tagline;}}catch(e){}
+}
+function qr(){
+ const box=document.getElementById("qrBox");
+ const img=new Image();img.alt="QR";img.width=76;img.height=76;
+ img.src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data="+encodeURIComponent(location.href);
+ box.appendChild(img);
+}
+document.getElementById("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("تم نسخ رابط المتجر");}catch(e){toast(location.href);}};
+document.getElementById("shareBtn").onclick=async()=>{if(navigator.share){try{await navigator.share({title:document.getElementById("shopName").textContent,url:location.href});}catch(e){}}else toast("استخدم زر نسخ الرابط");};
+window.products=[];
+onSnapshot(productsCol,s=>{window.products=s.docs.map(d=>({id:d.id,...d.data()}));render(window.products);},()=>{document.getElementById("empty").textContent="تعذر تحميل المنتجات. تحقق من اتصال الإنترنت.";document.getElementById("empty").hidden=false;});
+await loadSettings();qr();
+</script>
+</body>
+</html>
